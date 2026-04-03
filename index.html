@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Management System</title>
+  <script>
+    // Keep mgt.clearMarks available even if another script reassigns window.mgt.
+    (function () {
+      var root = window;
+
+      function normalizeMgt(value) {
+        var obj = value && typeof value === "object" ? value : {};
+        if (typeof obj.clearMarks !== "function") {
+          obj.clearMarks = function () {};
+        }
+        return obj;
+      }
+
+      var mgtState = normalizeMgt(root.mgt);
+
+      try {
+        Object.defineProperty(root, "mgt", {
+          configurable: true,
+          enumerable: true,
+          get: function () {
+            return mgtState;
+          },
+          set: function (value) {
+            mgtState = normalizeMgt(value);
+          }
+        });
+      } catch (e) {
+        // Fallback for environments where window property descriptors are restricted.
+        root.mgt = mgtState;
+        setInterval(function () {
+          root.mgt = normalizeMgt(root.mgt);
+        }, 1000);
+      }
+
+      root.mgt = mgtState;
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+
+    <!-- LOGIN SECTION -->
+    <section id="loginSection" class="card login-card">
+      <div class="login-header">
+        <h1>Employee Management System</h1>
+        <p>Admin / Employee Login</p>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label>Login Role</label>
+          <select id="role" required>
+            <option value="">Select Role</option>
+            <option value="admin">Admin</option>
+            <option value="employee">Employee</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="username" placeholder="Enter username" required />
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" placeholder="Enter password" required />
+        </div>
+
+        <button type="submit" class="btn primary-btn">Login</button>
+        <p id="loginMessage" class="message"></p>
+
+      
+      </form>
+    </section>
+
+    <!-- DASHBOARD SECTION -->
+    <section id="dashboardSection" class="hidden">
+      <header class="dashboard-header">
+        <div>
+          <h2 id="dashboardTitle">Dashboard</h2>
+          <p id="welcomeText"></p>
+        </div>
+        <button id="logoutBtn" class="btn danger-btn logout-small">Logout</button>
+      </header>
+
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>Total Employees</h3>
+          <p id="totalEmployees">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Total Attendance</h3>
+          <p id="totalAttendance">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Total Leaves</h3>
+          <p id="totalLeaves">0</p>
+        </div>
+      </div>
+
+      <!-- ADMIN SECTION -->
+      <div id="adminSection" class="hidden">
+        <div class="dashboard-grid">
+
+          <!-- ADD EMPLOYEE -->
+          <div class="card">
+            <h3>Add Employee</h3>
+            <form id="employeeForm" novalidate>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label>Employee ID</label>
+                  <input type="text" id="empId" placeholder="EMP002" />
+                </div>
+                <div class="form-group">
+                  <label>Username</label>
+                  <input type="text" id="empUsername" placeholder="emp2" />
+                </div>
+                <div class="form-group">
+                  <label>Password</label>
+                  <input type="password" id="empPassword" placeholder="emp123" />
+                </div>
+                <div class="form-group">
+                  <label>Full Name</label>
+                  <input type="text" id="empName" placeholder="Enter full name" />
+                </div>
+                <div class="form-group">
+                  <label>Gender</label>
+                  <select id="empGender">
+                    <option value="">Select</option>
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Department</label>
+                  <input type="text" id="empDept" placeholder="IT / HR / Sales" />
+                </div>
+                <div class="form-group">
+                  <label>Role</label>
+                  <input type="text" id="empRole" placeholder="Developer / Manager" />
+                </div>
+                <div class="form-group">
+                  <label>Salary</label>
+                  <input type="number" id="empSalary" placeholder="25000" />
+                </div>
+                <div class="form-group">
+                  <label>Email</label>
+                  <input type="email" id="empEmail" placeholder="employee@example.com" />
+                </div>
+                <div class="form-group">
+                  <label>Phone</label>
+                  <input type="text" id="empPhone" placeholder="10 digit phone" />
+                </div>
+                <div class="form-group">
+                  <label>Join Date</label>
+                  <input type="date" id="empDate" />
+                </div>
+                <div class="form-group">
+                  <label>Address</label>
+                  <input type="text" id="empAddress" placeholder="Enter address" />
+                </div>
+              </div>
+
+              <button type="submit" class="btn primary-btn">Add Employee</button>
+              <p id="employeeMessage" class="message"></p>
+            </form>
+          </div>
+
+          <!-- EMPLOYEE LIST -->
+          <div class="card">
+            <h3>Employee List</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Emp ID</th>
+                    <th>Name</th>
+                    <th>Dept</th>
+                    <th>Role</th>
+                    <th>Email</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="employeeTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- LEAVE REQUESTS -->
+          <div class="card">
+            <h3>Leave Requests</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Emp ID</th>
+                    <th>Name</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="leaveTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- EMPLOYEE SECTION -->
+      <div id="employeeSection" class="hidden">
+        <div class="dashboard-grid">
+
+          <!-- PROFILE -->
+          <div class="card">
+            <h3>My Profile</h3>
+            <div id="profileBox" class="profile-box"></div>
+          </div>
+
+          <!-- ATTENDANCE -->
+          <div class="card">
+            <h3>Attendance</h3>
+            <div class="btn-row">
+              <button class="btn success-btn" id="checkInBtn" type="button">Check In</button>
+              <button class="btn warning-btn" id="checkOutBtn" type="button">Check Out</button>
+            </div>
+            <p id="attendanceMessage" class="message"></p>
+          </div>
+
+          <!-- APPLY LEAVE -->
+          <div class="card">
+            <h3>Apply Leave</h3>
+            <form id="leaveForm" novalidate>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label>From Date</label>
+                  <input type="date" id="fromDate" />
+                </div>
+                <div class="form-group">
+                  <label>To Date</label>
+                  <input type="date" id="toDate" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Reason</label>
+                <textarea id="leaveReason" rows="4" placeholder="Enter leave reason"></textarea>
+              </div>
+              <button type="submit" class="btn primary-btn">Apply Leave</button>
+              <p id="leaveMessage" class="message"></p>
+            </form>
+          </div>
+
+          <!-- MY LEAVES -->
+          <div class="card">
+            <h3>My Leave Status</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="myLeaveTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ATTENDANCE LOG -->
+          <div class="card">
+            <h3>My Attendance Log</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody id="myAttendanceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
